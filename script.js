@@ -1,33 +1,25 @@
-const BIBTEX_TEXT = `@inproceedings{gong2026subspacepathpruner,
-  title   = {SubspacePath Pruner: Inference-time Pruning via Probe-based Representation-Parameter Coupling},
-  author  = {Gong, Zhiren and Hou, Yikun and Wu, Fan and Wang, Che and Zhang, Fuyao and Wu, Tiantong and Hao, Yurong and Zhang, Jiaming and Duan, Yiyang and Wang, Tiantong and Huang, Fei and Yuen, Chau and Lim, Wei Yang Bryan},
-  booktitle = {Forty-third International Conference on Machine Learning},
-  year    = {2026}
-}`;
-
-async function copyTextWithFeedback(button, text, success = "Copied") {
-  if (!button) return;
-  const original = button.textContent;
-  try {
-    await navigator.clipboard.writeText(text);
-    button.textContent = success;
-  } catch (_) {
-    button.textContent = "Copy failed";
-  }
-  setTimeout(() => {
-    button.textContent = original;
-  }, 1400);
-}
-
 function initCitationButtons() {
-  const heroBtn = document.getElementById("copyCiteHero");
-  const bibBtn = document.getElementById("copyBib");
   const bib = document.getElementById("bib");
-  if (heroBtn) {
-    heroBtn.addEventListener("click", () => copyTextWithFeedback(heroBtn, BIBTEX_TEXT, "Citation copied"));
-  }
-  if (bibBtn && bib) {
-    bibBtn.addEventListener("click", () => copyTextWithFeedback(bibBtn, bib.innerText, "Copied"));
+  if (!bib) return;
+  for (const button of document.querySelectorAll("#copyCiteHero, #copyBib")) {
+    const label = button.textContent;
+    let timer;
+    button.addEventListener("click", async () => {
+      clearTimeout(timer);
+      try {
+        await navigator.clipboard.writeText(bib.textContent.trim());
+        button.textContent = "Copied";
+      } catch {
+        bib.scrollIntoView({ block: "center" });
+        const range = document.createRange();
+        range.selectNodeContents(bib);
+        const selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        button.textContent = "Select and copy";
+      }
+      timer = setTimeout(() => { button.textContent = label; }, 1800);
+    });
   }
 }
 

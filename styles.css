@@ -616,7 +616,7 @@ pre {
   .hero,
   .grid2,
   .grid3 {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .pipeline-hero-img {
